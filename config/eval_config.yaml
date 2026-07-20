@@ -1,0 +1,146 @@
+# ═══════════════════════════════════════════════════════════════════
+#  EVAL MODE CONFIG — Lucid 50K LucidFlex
+#  UPDATED 2026-03-26 — Expanded from 4 to 10 strategies
+# ═══════════════════════════════════════════════════════════════════
+#
+#  Strategy selector results (15.5yr backtest):
+#  Base 4: 1,732 trades, 1 blow, PF 2.54
+#  Added strategies: 0 delta blows individually + ORDER_BLOCK (+2, high value)
+
+enabled: true
+
+strategies:
+  # Original 4 (validated baseline)
+  - FAIR_VALUE_GAP
+  - LEVEL_BREAK
+  - INVERSE_FVG
+  - FVG_REBALANCE
+  # Safe additions (0 delta blows in individual test)
+  - LEVEL_REJECTION
+  - BOS
+  - OR_FAILURE
+  - FAILED_BREAKOUT
+  - OPTIMAL_TRADE_ENTRY
+  # High-value addition (+2 blows but 1,202 trades)
+  # SHELVED 2026-07-14: the config's own "+2 blows" strategy; 3/4 losing live in ranging
+  # chop and 100% of the current bleeding run. Re-enable ONLY after the base-4
+  # (FAIR_VALUE_GAP/LEVEL_BREAK/INVERSE_FVG/FVG_REBALANCE) pass the eval clean.
+  # - ORDER_BLOCK
+
+# All sessions enabled — brain scoring (≥30/125) is the quality gate
+combos:
+  # FAIR_VALUE_GAP
+  - strategy: FAIR_VALUE_GAP
+    instrument: ES
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: FAIR_VALUE_GAP
+    instrument: NQ
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: FAIR_VALUE_GAP
+    instrument: GC
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+
+  # LEVEL_BREAK
+  - strategy: LEVEL_BREAK
+    instrument: ES
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: LEVEL_BREAK
+    instrument: NQ
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: LEVEL_BREAK
+    instrument: GC
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+
+  # INVERSE_FVG
+  - strategy: INVERSE_FVG
+    instrument: ES
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: INVERSE_FVG
+    instrument: NQ
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: INVERSE_FVG
+    instrument: GC
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+
+  # FVG_REBALANCE
+  - strategy: FVG_REBALANCE
+    instrument: ES
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: FVG_REBALANCE
+    instrument: NQ
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: FVG_REBALANCE
+    instrument: GC
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+
+  # LEVEL_REJECTION (0 delta blows, 210 trades)
+  - strategy: LEVEL_REJECTION
+    instrument: ES
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: LEVEL_REJECTION
+    instrument: NQ
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: LEVEL_REJECTION
+    instrument: GC
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+
+  # BOS (0 delta blows, 51 trades)
+  - strategy: BOS
+    instrument: ES
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: BOS
+    instrument: NQ
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: BOS
+    instrument: GC
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+
+  # OR_FAILURE (0 delta blows, 48 trades)
+  - strategy: OR_FAILURE
+    instrument: ES
+    sessions: [NY_OPEN, NY_PM]
+  - strategy: OR_FAILURE
+    instrument: NQ
+    sessions: [NY_OPEN, NY_PM]
+  - strategy: OR_FAILURE
+    instrument: GC
+    sessions: [NY_OPEN, NY_PM]
+
+  # FAILED_BREAKOUT (0 delta blows, 14 trades)
+  - strategy: FAILED_BREAKOUT
+    instrument: ES
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: FAILED_BREAKOUT
+    instrument: NQ
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: FAILED_BREAKOUT
+    instrument: GC
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+
+  # OPTIMAL_TRADE_ENTRY (0 delta blows, 5 trades)
+  - strategy: OPTIMAL_TRADE_ENTRY
+    instrument: ES
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: OPTIMAL_TRADE_ENTRY
+    instrument: NQ
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  - strategy: OPTIMAL_TRADE_ENTRY
+    instrument: GC
+    sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+
+  # ORDER_BLOCK combos SHELVED 2026-07-14 (see strategies list above)
+  # - strategy: ORDER_BLOCK
+  #   instrument: ES
+  #   sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  # - strategy: ORDER_BLOCK
+  #   instrument: NQ
+  #   sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+  # - strategy: ORDER_BLOCK
+  #   instrument: GC
+  #   sessions: [ASIA, LONDON, NY_OPEN, NY_PM]
+
+risk:
+  daily_loss_cap: 500
+  max_trades_per_day: 3
+  max_consecutive_losses: 3
+  green_to_red_threshold: 300

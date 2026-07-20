@@ -1,0 +1,141 @@
+# Global configuration — instruments, risk params, session times
+# All values pulled by code at runtime. Never hardcode these.
+
+# ── Hard go-live gate (paper -> real money brake). FAIL-CLOSED. ──────────────
+# Read by src/risk/go_live_gate.py. A strategy may only be promoted to
+# real-money sizing if ALL hold: forward paper N >= min_forward_trades AND
+# eval reset_count == required_reset_count AND forward PF >= min_forward_pf,
+# AND real_money_enabled is true. real_money_enabled MUST stay false until a
+# human deliberately flips it; the gate never enables real money on its own.
+go_live_gate:
+  min_forward_trades: 100
+  required_reset_count: 0
+  min_forward_pf: 1.3
+  real_money_enabled: false   # master brake — keep false; real money stays OFF
+
+instruments:
+  ES:
+    name: "E-mini S&P 500"
+    tick_size: 0.25
+    tick_value: 12.50
+    point_value: 50.00
+    typical_spread: 0.25
+    slippage_ticks: 1
+    commission_rt: 4.00
+    sessions:
+      eth_start: "18:00"
+      eth_end: "17:00"
+      rth_start: "09:30"
+      rth_end: "16:00"
+    primary: true
+
+  NQ:
+    name: "E-mini Nasdaq 100"
+    tick_size: 0.25
+    tick_value: 5.00
+    point_value: 20.00
+    typical_spread: 0.25
+    slippage_ticks: 2
+    commission_rt: 4.00
+    sessions:
+      eth_start: "18:00"
+      eth_end: "17:00"
+      rth_start: "09:30"
+      rth_end: "16:00"
+    primary: true
+
+  GC:
+    name: "Gold Futures"
+    tick_size: 0.10
+    tick_value: 10.00
+    point_value: 100.00
+    typical_spread: 0.10
+    slippage_ticks: 1
+    commission_rt: 4.00
+    sessions:
+      eth_start: "18:00"
+      eth_end: "17:00"
+      rth_start: "09:30"
+      rth_end: "13:30"
+    primary: false
+
+risk:
+  phases:
+    eval_early:
+      risk_pct: 0.005       # 0.5%
+      max_daily_loss: 500
+    eval_late:
+      risk_pct: 0.008       # 0.8%
+      max_daily_loss: 750
+    funded_early:
+      risk_pct: 0.006       # 0.6%
+      max_daily_loss: 600
+    funded_established:
+      risk_pct: 0.010       # 1.0%
+      max_daily_loss: 1000
+  current_phase: "eval_early"
+  consecutive_loss_pause: 2       # Pause after N consecutive losses
+  max_daily_losses: 3             # Done for day after N losses
+  green_to_red_threshold: 300     # If up this much and give back, stop
+
+scoring:
+  min_conviction: 0.0  # Matches validated baseline (1 blow in 15.5yr). Was 3.0 — scorer.py filter disabled.
+  weights:
+    pattern_quality: 0.20
+    level_confluence: 0.20
+    volume_confirmation: 0.15
+    context_alignment: 0.20
+    risk_reward: 0.10
+    mtf_confluence: 0.15
+
+session_rules:
+  no_trade_open_minutes: 5        # Don't trade first N minutes of RTH
+  no_trade_close_minutes: 15      # Don't trade last N minutes of RTH
+  news_blackout_minutes: 5        # No trading N minutes before/after major events
+
+timezone: "US/Eastern"
+
+trading:
+  contract_type: "micro"          # "micro" or "full" — which contracts you actually trade
+  micro_point_values:
+    ES: 5.0                       # MES
+    NQ: 2.0                       # MNQ
+    GC: 10.0                      # MGC
+
+indicators:
+  ema_periods: [9, 21, 50]
+  atr_period: 14
+  rsi_period: 14
+  vwap_bands: [1.0, 2.0]
+  swing_lookback: 5
+
+data:
+  default_timeframe: "5min"
+  or_period_minutes: 15           # Opening range period (15 or 30)
+
+momentum_scalping:
+  id: 18
+  name: "Momentum Scalping"
+  timeframes: ["1m", "5m"]
+  min_hold_seconds: 30              # Hard floor — Lucid flags < 5s trades
+  entry:
+    volume_spike_threshold: 2.0     # Current bar volume >= 2x 20-bar avg
+    volume_lookback: 20
+    consecutive_bars: 3             # 3+ same-direction closes OR single bar >= 0.5 ATR
+    single_bar_atr_multiple: 0.5
+    delta_ratio: 1.5                # Buy/sell pressure proxy ratio
+    context_required: true          # Must align with VWAP/EMA/level breakout
+  exit:
+    volume_exhaustion_bars: 2       # Volume drops < 1x avg for 2+ consecutive bars
+    volume_exhaustion_threshold: 1.0
+    wick_rejection_pct: 0.50        # Wick >= 50% of bar range = reversal warning
+    stop_atr_multiple: 1.5          # Stop = 1.5x ATR(14) from entry
+    tp_rr_min: 1.5                  # Minimum 1.5:1 R:R to emit signal
+    scale_out_rr: 1.0               # Scale out 50% at 1:1
+    runner_rr: 2.0                  # Runner target at 2:1 or next key level
+  scoring_weights:                  # Setup-specific overrides (sum must = 1.0)
+    signal_strength: 0.30
+    context_alignment: 0.25
+    volume_confirmation: 0.25
+    risk_reward: 0.10
+    time_of_day: 0.10

@@ -1,0 +1,10 @@
+# Channels for the dream-mode triage to vet. One YouTube /videos URL per line.
+# The triage auto-graveyards ICT sweep-fade kernels (keyword match, ~free) and only
+# flags a NON-ICT method with a verifiable track record to ABL's strategy_proposals
+# queue (HUMAN_REQUIRED). It never trades. Add candidate channels below.
+#
+# Already vetted = all ICT graveyard (PF ~0.97, no edge): Powell trades, TTrades,
+# Smart Risk, Mulham Trading, DodgysDD. Don't re-add unless they pivot off ICT.
+#
+# Add new channels here (uncomment + edit):
+# https://www.youtube.com/@SomeNonIctTrader/videos

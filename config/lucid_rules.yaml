@@ -1,0 +1,26 @@
+# Lucid Trading — LucidFlex 50K rules
+# NON-NEGOTIABLE constraints. Every risk calc must respect these.
+
+account:
+  type: "LucidFlex"
+  size: 50000
+  profit_target_eval: 4000
+  max_contracts: 10
+
+drawdown:
+  type: "end_of_day"
+  max_drawdown: 2000
+  tracking: "trailing"
+  check_time: "16:00"
+  timezone: "US/Eastern"
+
+payout:
+  min_profitable_days: 5
+  must_be_net_profitable: true
+  first_10k_split: 1.00
+  standard_split: 0.90
+  processing_time: "15 minutes"
+
+restrictions:
+  microscalping_threshold_seconds: 5
+  min_hold_time_seconds: 30

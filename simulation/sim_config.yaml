@@ -1,0 +1,705 @@
+instruments:
+  MES:
+    name: Micro E-mini S&P 500
+    tick_size: 0.25
+    tick_value: 1.25
+    point_value: 5.0
+    slippage_ticks: 1
+    commission_rt: 0.62
+    yfinance_symbol: ES=F
+    sessions:
+      eth_start: '18:00'
+      eth_end: '17:00'
+      rth_start: 09:30
+      rth_end: '16:00'
+  MNQ:
+    name: Micro E-mini Nasdaq 100
+    tick_size: 0.25
+    tick_value: 0.5
+    point_value: 2.0
+    slippage_ticks: 2
+    commission_rt: 0.62
+    yfinance_symbol: NQ=F
+    sessions:
+      eth_start: '18:00'
+      eth_end: '17:00'
+      rth_start: 09:30
+      rth_end: '16:00'
+  ES:
+    name: E-mini S&P 500
+    tick_size: 0.25
+    tick_value: 12.5
+    point_value: 50.0
+    slippage_ticks: 1
+    commission_rt: 4.0
+    yfinance_symbol: ES=F
+    sessions:
+      eth_start: '18:00'
+      eth_end: '17:00'
+      rth_start: 09:30
+      rth_end: '16:00'
+  NQ:
+    name: E-mini Nasdaq 100
+    tick_size: 0.25
+    tick_value: 5.0
+    point_value: 20.0
+    slippage_ticks: 2
+    commission_rt: 4.0
+    yfinance_symbol: NQ=F
+    sessions:
+      eth_start: '18:00'
+      eth_end: '17:00'
+      rth_start: 09:30
+      rth_end: '16:00'
+  GC:
+    name: Gold Futures
+    tick_size: 0.1
+    tick_value: 10.0
+    point_value: 100.0
+    slippage_ticks: 1
+    commission_rt: 4.0
+    yfinance_symbol: GC=F
+    sessions:
+      eth_start: '18:00'
+      eth_end: '17:00'
+      rth_start: 09:30
+      rth_end: '13:30'
+  MGC:
+    name: Micro Gold Futures
+    tick_size: 0.1
+    tick_value: 1.0
+    point_value: 10.0
+    slippage_ticks: 1
+    commission_rt: 0.62
+    yfinance_symbol: GC=F
+    sessions:
+      eth_start: '18:00'
+      eth_end: '17:00'
+      rth_start: 09:30
+      rth_end: '13:30'
+_global:
+  balance_start: 50000
+  death_drawdown: 2000
+  risk_per_trade_pct: 0.01  # 1% base risk. 2x on S-tier only = 2% max.
+  daily_loss_limit_pct: 0.02
+  daily_loss_cap: 1500      # Matches CLAUDE.md effective DD; sized so cushion_protect (40% of cushion) allows a full 1% trade through.
+  max_open_trades: 3               # 2026-07-06: was 1 (per-sim concurrency; _cfg falls back here)
+  max_global_open_trades: 3        # 2026-07-06: was 1 — up to 3 concurrent across all instruments
+  max_total_open_contracts: 10     # LucidFlex max_contracts — TOTAL contracts across open positions
+  max_total_open_risk: 600         # $ ceiling on summed stop-risk across open positions (bad-day brake)
+  max_trades_per_day: 0            # 2026-07-06: 0/null = unlimited (removed the hard 3/day cap)
+  daily_loss_halt: 500             # halt NEW entries at -$500 realized+unrealized (soft; $2000 DD = hard stop)
+  correlation_block_mode: same_direction   # same_direction | any | off — block ES+NQ same-way only
+  one_trade_per_instrument: true   # "different trades" = up to 3 DIFFERENT instruments, no same-instrument stacking (false = allow stacking)
+  max_directional_sims: 5
+  max_family_concurrent: 3
+  stop_loss_pct: 0.015
+  profit_target_pct: 0.03
+  trailing_stop_activate_pct: 0.015
+  trailing_stop_trail_pct: 0.005
+  hold_max_seconds: 21600
+  cooldown_after_stop_seconds: 300
+  min_entry_interval_seconds: 120
+  min_conviction: 0.0  # Must match settings.yaml. Was 3.0 — silently killed signals below 60%.
+  signal_cooldown_seconds: 900
+  reset_cooldown_seconds: 3600
+sims:
+  SIM_EVAL:
+    name: 'Unified Eval Account'
+    instrument: ANY       # wildcard: any instrument in an active session
+    signal_mode: ANY      # wildcard iteration retained; allowed_setups narrows it below
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    # ── 2026-06-25: restrict live eval to the 4 walk-forward-validated survivors ──
+    # Only these (detector-instrument, setup) pairs may trade. Any signal whose
+    # (det_instrument, setup) is not listed here is rejected by the allowed_setups
+    # guard in sim_engine.py. Keys are DETECTOR instruments (ES/NQ/GC), values are
+    # the allowed setup names for that instrument. Empty/missing instrument = all
+    # setups blocked. See reports/reconcile_survivors_2026-06-25.md + wf_survivors.
+    allowed_setups:
+      # 2026-07-06: added ORDER_BLOCK on all 3 + enabled GC. Nothing removed.
+      # OB was WF-validated on the CORRECTED zone path (PF~2 on ES/NQ/GC, robust
+      # across all rolling OOS windows — reports/wf_ob_validate_2026-07-06.md +
+      # roster_evidence_2026-07-06.md). REQUIRES the corrected order_block.py
+      # (local-derivation zone path); the pre-fix column path was a losing signal.
+      NQ: [ORB, OR_FAILURE, ORDER_BLOCK]
+      ES: [ORB, LIQUIDITY_SWEEP, ORDER_BLOCK]
+      GC: [ORDER_BLOCK, LIQUIDITY_SWEEP]
+    # Ex-ante FOMC/CPI/NFP event filter: skip the event day + the day before
+    # (known in advance from events.db, no lookahead). Matches the walk-forward
+    # FILTERED column that validated these survivors.
+    event_filter: true
+    notes: 'Single consolidated eval account. 2026-06-25 restricted to 4 WF survivors; 2026-07-06 added WF-validated ORDER_BLOCK (corrected zone path) on ES/NQ/GC + enabled GC (ORDER_BLOCK, LIQUIDITY_SWEEP). Ex-ante FOMC/CPI/NFP event filter on.'
+    enabled: true
+  SIM01:
+    name: ORB MES
+    instrument: MES
+    signal_mode: ORB
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 14400
+    notes: Opening range breakout on micro ES
+    enabled: false
+    disable_reason: 'ORB: 0 signals in 60-day backtest'
+  SIM02:
+    name: ORB MNQ
+    instrument: MNQ
+    signal_mode: ORB
+    horizon: intraday
+    stop_loss_pct: 0.015
+    profit_target_pct: 0.03
+    hold_max_seconds: 14400
+    notes: Opening range breakout on micro NQ
+    enabled: false
+    disable_reason: 'ORB: 0 signals in 60-day backtest'
+  SIM03:
+    name: VWAP Reversion MES
+    instrument: MES
+    signal_mode: VWAP_REVERSION
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.015
+    hold_max_seconds: 7200
+    notes: VWAP mean reversion on micro ES
+    enabled: false
+    disable_reason: 28 trades, PF 0.70, net -$152 (confirmed loser with ETH data)
+  SIM04:
+    name: VWAP Reversion MNQ
+    instrument: MNQ
+    signal_mode: VWAP_REVERSION
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.018
+    hold_max_seconds: 7200
+    notes: VWAP mean reversion on micro NQ
+    enabled: false
+    disable_reason: 31 trades, PF 0.75, net -$267 (confirmed loser with ETH data)
+  SIM05:
+    name: Level Rejection MES
+    instrument: MES
+    signal_mode: LEVEL_REJECTION
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 10800
+    notes: Key level bounce/rejection on micro ES
+    enabled: false
+  SIM06:
+    name: Level Rejection MNQ
+    instrument: MNQ
+    signal_mode: LEVEL_REJECTION
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 10800
+    notes: Key level bounce/rejection on micro NQ
+    enabled: false
+  SIM07:
+    name: EMA Pullback MES
+    instrument: MES
+    signal_mode: EMA_PULLBACK
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: EMA pullback in trend on micro ES
+    enabled: false
+  SIM08:
+    name: EMA Pullback MNQ
+    instrument: MNQ
+    signal_mode: EMA_PULLBACK
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 14400
+    notes: EMA pullback in trend on micro NQ
+    enabled: false
+    disable_reason: 6 trades, 17% WR, PF 0.07, net -$505 (loses on NQ)
+  SIM09:
+    name: Divergence MES
+    instrument: MES
+    signal_mode: DIVERGENCE
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 10800
+    notes: ES-NQ intermarket divergence on micro ES
+    enabled: false
+    disable_reason: 0 signals in 60-day ETH backtest
+  SIM10:
+    name: Divergence MNQ
+    instrument: MNQ
+    signal_mode: DIVERGENCE
+    horizon: intraday
+    stop_loss_pct: 0.015
+    profit_target_pct: 0.03
+    hold_max_seconds: 10800
+    notes: ES-NQ intermarket divergence on micro NQ
+    enabled: false
+    disable_reason: 0 signals in 60-day ETH backtest
+  SIM11:
+    name: FVG Rebalance MES
+    instrument: MES
+    signal_mode: FVG_REBALANCE
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 7200
+    notes: Fair value gap fill on micro ES
+    enabled: false
+  SIM12:
+    name: FVG Rebalance MNQ
+    instrument: MNQ
+    signal_mode: FVG_REBALANCE
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 7200
+    notes: Fair value gap fill on micro NQ
+    enabled: false
+  SIM13:
+    name: Liquidity Sweep MES
+    instrument: MES
+    signal_mode: LIQUIDITY_SWEEP
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 10800
+    notes: Liquidity sweep reversal on micro ES
+    enabled: false
+    disable_reason: 0 signals in 60-day ETH backtest
+  SIM14:
+    name: Liquidity Sweep MNQ
+    instrument: MNQ
+    signal_mode: LIQUIDITY_SWEEP
+    horizon: intraday
+    stop_loss_pct: 0.015
+    profit_target_pct: 0.03
+    hold_max_seconds: 10800
+    notes: Liquidity sweep reversal on micro NQ
+    enabled: false
+    disable_reason: 0 signals in 60-day ETH backtest
+  SIM15:
+    name: Consolidation Break MES
+    instrument: MES
+    signal_mode: CONSOLIDATION_BREAKOUT
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 14400
+    notes: Range breakout on micro ES
+    enabled: false
+    disable_reason: 0 signals in 60-day ETH backtest
+  SIM16:
+    name: Consolidation Break MNQ
+    instrument: MNQ
+    signal_mode: CONSOLIDATION_BREAKOUT
+    horizon: intraday
+    stop_loss_pct: 0.015
+    profit_target_pct: 0.03
+    hold_max_seconds: 14400
+    notes: Range breakout on micro NQ
+    enabled: false
+    disable_reason: 0 signals in 60-day ETH backtest
+  SIM17:
+    name: ORB MGC
+    instrument: MGC
+    signal_mode: ORB
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: Opening range breakout on micro gold
+    enabled: false
+  SIM18:
+    name: VWAP Reversion MGC
+    instrument: MGC
+    signal_mode: VWAP_REVERSION
+    horizon: intraday
+    stop_loss_pct: 0.008
+    profit_target_pct: 0.012
+    hold_max_seconds: 7200
+    notes: VWAP mean reversion on micro gold
+    watch: true
+    watch_note: 'VWAP_REVERSION_GC: PF 1.19, borderline — auto-disable if PF < 1.0
+      after 30 more trades'
+    enabled: false
+  SIM19:
+    name: Level Rejection MGC
+    instrument: MGC
+    signal_mode: LEVEL_REJECTION
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 10800
+    notes: Key level bounce/rejection on micro gold
+    enabled: false
+  SIM20:
+    name: EMA Pullback MGC
+    instrument: MGC
+    signal_mode: EMA_PULLBACK
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: EMA pullback in trend on micro gold
+    enabled: false
+  SIM21:
+    name: FVG Rebalance MGC
+    instrument: MGC
+    signal_mode: FVG_REBALANCE
+    horizon: intraday
+    stop_loss_pct: 0.008
+    profit_target_pct: 0.016
+    hold_max_seconds: 7200
+    notes: Fair value gap fill on micro gold
+    enabled: false
+    disable_reason: 14 trades, PF 0.60, net -$207 (loses on gold)
+  SIM22:
+    name: Liquidity Sweep MGC
+    instrument: MGC
+    signal_mode: LIQUIDITY_SWEEP
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 10800
+    notes: Liquidity sweep reversal on micro gold
+    enabled: false
+    disable_reason: 0 signals in 60-day ETH backtest
+  SIM23:
+    name: Consolidation Break MGC
+    instrument: MGC
+    signal_mode: CONSOLIDATION_BREAKOUT
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: Range breakout on micro gold
+    enabled: false
+    disable_reason: 0 signals in 60-day ETH backtest
+  SIM24:
+    name: Stacked Confluence MES
+    instrument: MES
+    signal_mode: STACKED_CONFLUENCE
+    horizon: intraday
+    stop_loss_pct: 0.008
+    profit_target_pct: 0.016
+    hold_max_seconds: 10800
+    notes: Multi-level confluence bounce on micro ES
+    enabled: false
+  SIM25:
+    name: Stacked Confluence MNQ
+    instrument: MNQ
+    signal_mode: STACKED_CONFLUENCE
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 10800
+    notes: Multi-level confluence bounce on micro NQ
+    enabled: false
+  SIM26:
+    name: Failed Breakout MES
+    instrument: MES
+    signal_mode: FAILED_BREAKOUT
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 7200
+    notes: Failed breakout fade on micro ES
+    enabled: false
+  SIM27:
+    name: Failed Breakout MNQ
+    instrument: MNQ
+    signal_mode: FAILED_BREAKOUT
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 7200
+    notes: Failed breakout fade on micro NQ
+    enabled: false
+  SIM28:
+    name: VWAP+EMA Magnet MES
+    instrument: MES
+    signal_mode: VWAP_EMA_MAGNET
+    horizon: intraday
+    stop_loss_pct: 0.008
+    profit_target_pct: 0.016
+    hold_max_seconds: 14400
+    notes: Trend day pullback to 9 EMA on micro ES
+    enabled: false
+  SIM29:
+    name: VWAP+EMA Magnet MNQ
+    instrument: MNQ
+    signal_mode: VWAP_EMA_MAGNET
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: Trend day pullback to 9 EMA on micro NQ
+    enabled: false
+  SIM30:
+    name: OR Failure MES
+    instrument: MES
+    signal_mode: OR_FAILURE
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 10800
+    notes: Opening range failure double-trap on micro ES
+    enabled: false
+  SIM31:
+    name: OR Failure MNQ
+    instrument: MNQ
+    signal_mode: OR_FAILURE
+    horizon: intraday
+    stop_loss_pct: 0.015
+    profit_target_pct: 0.03
+    hold_max_seconds: 10800
+    notes: Opening range failure double-trap on micro NQ
+    enabled: false
+  SIM32:
+    name: EOD Continuation MES
+    instrument: MES
+    signal_mode: EOD_CONTINUATION
+    horizon: intraday
+    stop_loss_pct: 0.008
+    profit_target_pct: 0.016
+    hold_max_seconds: 7200
+    notes: Power hour trend continuation on micro ES
+    enabled: false
+    disable_reason: 0 signals in 60-day ETH backtest
+  SIM33:
+    name: EOD Continuation MNQ
+    instrument: MNQ
+    signal_mode: EOD_CONTINUATION
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 7200
+    notes: Power hour trend continuation on micro NQ
+    enabled: false
+    disable_reason: 0 signals in 60-day ETH backtest
+  SIM34:
+    name: Multi Convergence MES
+    instrument: MES
+    signal_mode: MULTI_CONVERGENCE
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: ES+NQ convergence macro move on micro ES
+    enabled: false
+    disable_reason: 0 signals in 60-day ETH backtest
+  SIM35:
+    name: Multi Convergence MNQ
+    instrument: MNQ
+    signal_mode: MULTI_CONVERGENCE
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 14400
+    notes: ES+NQ convergence macro move on micro NQ
+    enabled: false
+    disable_reason: 0 signals in 60-day ETH backtest
+  SIM36:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Level Break MES
+    instrument: MES
+    signal_mode: LEVEL_BREAK
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: 53.3% WR, PF 2.99 — level breakout + pullback retest'
+  SIM37:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Level Break MNQ
+    instrument: MNQ
+    signal_mode: LEVEL_BREAK
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: 53.3% WR, PF 2.99 — level breakout + pullback retest'
+  SIM38:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Level Break MGC
+    instrument: MGC
+    signal_mode: LEVEL_BREAK
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: 53.3% WR, PF 2.99 — level breakout + pullback retest'
+  # ── Missing eval strategies added March 28 ──
+  SIM39:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Fair Value Gap MES
+    instrument: MES
+    signal_mode: FAIR_VALUE_GAP
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: 528 trades in 15.5yr — top FVG producer'
+  SIM40:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Fair Value Gap MNQ
+    instrument: MNQ
+    signal_mode: FAIR_VALUE_GAP
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 14400
+    notes: 'Backtest: 528 trades in 15.5yr — top FVG producer'
+  SIM41:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Fair Value Gap MGC
+    instrument: MGC
+    signal_mode: FAIR_VALUE_GAP
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: 528 trades in 15.5yr — top FVG producer'
+  SIM42:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Order Block MES
+    instrument: MES
+    signal_mode: ORDER_BLOCK
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: 1,315 trades in 15.5yr — highest volume strategy'
+  SIM43:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Order Block MNQ
+    instrument: MNQ
+    signal_mode: ORDER_BLOCK
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 14400
+    notes: 'Backtest: 1,315 trades in 15.5yr — highest volume strategy'
+  SIM44:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Order Block MGC
+    instrument: MGC
+    signal_mode: ORDER_BLOCK
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: 1,315 trades in 15.5yr — highest volume strategy'
+  SIM45:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Inverse FVG MES
+    instrument: MES
+    signal_mode: INVERSE_FVG
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: validated baseline strategy — failed imbalance reversal'
+  SIM46:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Inverse FVG MNQ
+    instrument: MNQ
+    signal_mode: INVERSE_FVG
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 14400
+    notes: 'Backtest: validated baseline strategy — failed imbalance reversal'
+  SIM47:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Inverse FVG MGC
+    instrument: MGC
+    signal_mode: INVERSE_FVG
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: validated baseline strategy — failed imbalance reversal'
+  SIM48:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: BOS MES
+    instrument: MES
+    signal_mode: BOS
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: 51 trades, 0 delta blows — break of structure continuation'
+  SIM49:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: BOS MNQ
+    instrument: MNQ
+    signal_mode: BOS
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 14400
+    notes: 'Backtest: 51 trades, 0 delta blows — break of structure continuation'
+  SIM50:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: BOS MGC
+    instrument: MGC
+    signal_mode: BOS
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: 51 trades, 0 delta blows — break of structure continuation'
+  SIM51:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Optimal Trade Entry MES
+    instrument: MES
+    signal_mode: OPTIMAL_TRADE_ENTRY
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: 5 trades, 0 delta blows — Fibonacci OTE retracement'
+  SIM52:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Optimal Trade Entry MNQ
+    instrument: MNQ
+    signal_mode: OPTIMAL_TRADE_ENTRY
+    horizon: intraday
+    stop_loss_pct: 0.012
+    profit_target_pct: 0.024
+    hold_max_seconds: 14400
+    notes: 'Backtest: 5 trades, 0 delta blows — Fibonacci OTE retracement'
+  SIM53:
+    enabled: false
+    disable_reason: 'Consolidated into SIM_EVAL unified account'
+    name: Optimal Trade Entry MGC
+    instrument: MGC
+    signal_mode: OPTIMAL_TRADE_ENTRY
+    horizon: intraday
+    stop_loss_pct: 0.01
+    profit_target_pct: 0.02
+    hold_max_seconds: 14400
+    notes: 'Backtest: 5 trades, 0 delta blows — Fibonacci OTE retracement'

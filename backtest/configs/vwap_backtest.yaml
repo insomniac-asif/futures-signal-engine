@@ -1,0 +1,10 @@
+# VWAP Reversion Backtest Configuration
+setup: "VWAP_REVERSION"
+instrument: "ES"
+min_atr_distance: 1.5
+wick_ratio: 0.50
+target_mode: "conservative"
+min_bars_after_open: 3
+contracts: 1
+starting_equity: 50000
+min_conviction: 2.0

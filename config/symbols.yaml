@@ -1,0 +1,20 @@
+# Symbol mapping: internal name -> per-adapter ticker format
+# Futures contract month codes: F=Jan G=Feb H=Mar J=Apr K=May M=Jun
+#                                N=Jul Q=Aug U=Sep V=Oct X=Nov Z=Dec
+# ES/NQ quarterly: H(Mar) M(Jun) U(Sep) Z(Dec)
+# GC bi-monthly:   G(Feb) J(Apr) M(Jun) Q(Aug) V(Oct) Z(Dec)
+
+ES:
+  yfinance: "ES=F"
+  polygon_base: "ES"
+  contract_months: [H, M, U, Z]   # quarterly
+
+NQ:
+  yfinance: "NQ=F"
+  polygon_base: "NQ"
+  contract_months: [H, M, U, Z]
+
+GC:
+  yfinance: "GC=F"
+  polygon_base: "GC"
+  contract_months: [G, J, M, Q, V, Z]

@@ -1,0 +1,15 @@
+execution:
+  mode: "manual"  # "manual" | "paper" | "tradovate" | "webhook"
+  # manual: signals go to dashboard + Discord only
+  # paper: PaperBroker auto-executes internally
+  # tradovate: requires API keys in .env
+  # webhook: requires webhook URL in .env
+
+  paper:
+    initial_equity: 50000
+    daily_loss_cap: 500
+    max_concurrent_positions: 1
+    min_hold_seconds: 30
+    trailing_stop_be_at: 1.5  # R-multiple to move stop to breakeven (2026-07-14: was 1.0 — stop scratching winners; let them run)
+    trailing_stop_trail_at: 2.5  # R-multiple to start trailing (2026-07-14: was 1.5 — capture the fat-tail runners toward TP3)
+    time_exit_bars: 120  # bars before time-based exit (0 = disabled)

@@ -1,0 +1,30 @@
+# API keys — GITIGNORED. Copy api_keys.yaml.example and fill in.
+polygon:
+  api_key: ""  # Set POLYGON_API_KEY in .env (preferred) or paste here
+  base_url: "https://api.polygon.io"
+
+tradier:
+  api_key: ""
+  sandbox: true
+  base_url: "https://sandbox.tradier.com/v1"
+  prod_url: "https://api.tradier.com/v1"
+
+twelvedata:
+  api_key: ""
+  base_url: "https://api.twelvedata.com"
+
+finnhub:
+  api_key: ""
+  base_url: "https://finnhub.io/api/v1"
+
+alphavantage:
+  api_key: ""
+  base_url: "https://www.alphavantage.co/query"
+
+iexcloud:
+  api_key: ""
+  base_url: "https://cloud.iexapis.com/stable"
+
+yfinance:
+  api_key: ""  # no key needed
+  base_url: ""

@@ -1,0 +1,10 @@
+# ORB Backtest Configuration
+setup: "ORB"
+instrument: "ES"
+or_minutes: 15
+volume_mult: 1.2
+stop_mode: "conservative"
+max_or_atr_ratio: 2.0
+contracts: 1
+starting_equity: 50000
+min_conviction: 2.0  # Lower threshold for backtest to capture more signals

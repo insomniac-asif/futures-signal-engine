@@ -1,0 +1,15 @@
+# ═══════════════════════════════════════════════════════════════════
+#  ACCOUNT MANAGEMENT — Add/remove prop firm accounts here
+#  The system auto-loads firm rules from presets (lucid_50k, topstep_50k, apex_50k)
+# ═══════════════════════════════════════════════════════════════════
+
+accounts: []
+  # Example:
+  # - id: "LUCID-01"
+  #   firm: "lucid_50k"      # lucid_50k | topstep_50k | apex_50k
+  #   status: "eval"          # eval | funded | paused
+
+  # Add new accounts by uncommenting and filling in:
+  # - id: "LUCID-02"
+  #   firm: "lucid_50k"
+  #   status: "eval"

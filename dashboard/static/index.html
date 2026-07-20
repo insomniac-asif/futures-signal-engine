@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asif's Futures Signals — Futures Trading Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css?v=54">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='12' y='4' width='8' height='24' rx='2' fill='%2322c55e'/><rect x='15' y='0' width='2' height='32' fill='%2322c55e'/></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <span class="logo">Asif's Futures Signals</span>
+            <span id="status-dot" class="status-dot offline"></span>
+            <span id="status-label" class="status-label">Offline</span>
+        </div>
+        <div class="header-center">
+            <div id="header-prices" class="header-prices">
+                <span class="header-price" id="hp-ES"><span class="hp-label">ES</span><span class="hp-price-col"><span class="hp-value">--</span><span class="hp-source"></span></span></span>
+                <span class="header-price" id="hp-NQ"><span class="hp-label">NQ</span><span class="hp-price-col"><span class="hp-value">--</span><span class="hp-source"></span></span></span>
+                <span class="header-price" id="hp-GC"><span class="hp-label">GC</span><span class="hp-price-col"><span class="hp-value">--</span><span class="hp-source"></span></span></span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="session-badge" id="session-badge">
+                <span id="session-text">--</span>
+            </div>
+            <div class="refresh-indicator">
+                <span class="refresh-dot fresh"></span>
+                <span class="refresh-age">--</span>
+            </div>
+            <div class="header-clock">
+                <span id="clock">--:--:--</span>
+                <span class="clock-tz">ET</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- System Health Banner -->
+    <div id="system-health-banner" class="system-health-banner hidden"></div>
+
+    <!-- Drawdown Panel -->
+    <div id="drawdown-panel" class="drawdown-panel hidden"></div>
+
+    <!-- Tab Bar -->
+    <nav class="tab-bar">
+        <button class="tab active" data-tab="signals">Signals</button>
+        <button class="tab" data-tab="trades">Trades</button>
+        <button class="tab" data-tab="performance">Performance</button>
+        <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="app">
+        <!-- Loading skeleton shown initially -->
+        <div class="layout">
+            <div class="col-signals">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+            <div class="col-stats">
+                <div class="skeleton-card short"></div>
+                <div class="skeleton-card short"></div>
+                <div class="skeleton-card short"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div id="modal-content" class="modal-content">
+            <button id="modal-close" class="modal-close">&times;</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="/static/main.js?v=54"></script>
+</body>
+</html>

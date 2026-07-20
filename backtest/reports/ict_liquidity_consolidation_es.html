@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Backtest Report: LIQUIDITY_CONSOLIDATION on ES</title>
+<style>
+body { font-family: 'Courier New', monospace; background: #1a1a2e; color: #e0e0e0; margin: 20px; }
+h1, h2, h3 { color: #00d4ff; }
+.header { border-bottom: 2px solid #00d4ff; padding-bottom: 10px; margin-bottom: 20px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+.stat-card { background: #16213e; padding: 15px; border-radius: 6px; border: 1px solid #0f3460; }
+.stat-value { font-size: 24px; font-weight: bold; }
+.stat-label { font-size: 12px; color: #888; }
+.green { color: #00e676; }
+.red { color: #ff5252; }
+.yellow { color: #ffd740; }
+table { border-collapse: collapse; width: 100%; margin: 15px 0; font-size: 13px; }
+th, td { border: 1px solid #333; padding: 6px 10px; text-align: right; }
+th { background: #16213e; color: #00d4ff; }
+tr:nth-child(even) { background: #1a1a2e; }
+tr:nth-child(odd) { background: #16213e; }
+.equity-chart { margin: 20px 0; }
+.pass { color: #00e676; font-weight: bold; }
+.fail { color: #ff5252; font-weight: bold; }
+.section { margin: 30px 0; }
+</style>
+</head>
+<body>
+<div class="header">
+<h1>Backtest Report</h1>
+<p>LIQUIDITY_CONSOLIDATION on ES | 2025-12-31 to 2026-03-13 | 5min</p>
+</div>
+
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">43</div>
+    <div class="stat-label">Total Trades</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value red">$-5,770</div>
+    <div class="stat-label">Net Profit</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">30.2%</div>
+    <div class="stat-label">Win Rate</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">0.68</div>
+    <div class="stat-label">Profit Factor</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">$945</div>
+    <div class="stat-label">Avg Win</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value red">$602</div>
+    <div class="stat-label">Avg Loss</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">$-134</div>
+    <div class="stat-label">Expectancy</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value red">$7,566</div>
+    <div class="stat-label">Max Drawdown</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">-2.41</div>
+    <div class="stat-label">Sharpe Ratio</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">-6.45</div>
+    <div class="stat-label">Sortino Ratio</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value red">7</div>
+    <div class="stat-label">Max Consecutive Losses</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">$172 / $1,075</div>
+    <div class="stat-label">Commission / Slippage</div>
+  </div>
+</div>
+
+<div class="section">
+<h2>Acceptance Criteria</h2>
+
+<table style="max-width: 500px;">
+<tr><th style="text-align:left">Criterion</th><th>Result</th></tr>
+<tr><td style="text-align:left">Sample Size &gt;= 100</td><td class="fail">FAIL</td></tr><tr><td style="text-align:left">Profit Factor &gt;= 1.3</td><td class="fail">FAIL</td></tr><tr><td style="text-align:left">Win Rate &gt;= 50%</td><td class="fail">FAIL</td></tr><tr><td style="text-align:left">Max Consecutive Losses &lt;= 5</td><td class="fail">FAIL</td></tr><tr><td style="text-align:left">Sharpe Ratio &gt;= 1.0</td><td class="fail">FAIL</td></tr>
+</table>
+<p>0/5 criteria met</p>
+</div>
+
+<div class="section">
+<h2>Equity Curve</h2>
+
+<div class="equity-chart">
+<svg width="800" height="300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="300" fill="#1a1a2e" />
+  <line x1="40" y1="40" x2="760" y2="40" stroke="#333" /><text x="35" y="40" fill="#888" font-size="10" text-anchor="end">$50,374</text><line x1="40" y1="95" x2="760" y2="95" stroke="#333" /><text x="35" y="95" fill="#888" font-size="10" text-anchor="end">$48,483</text><line x1="40" y1="150" x2="760" y2="150" stroke="#333" /><text x="35" y="150" fill="#888" font-size="10" text-anchor="end">$46,591</text><line x1="40" y1="205" x2="760" y2="205" stroke="#333" /><text x="35" y="205" fill="#888" font-size="10" text-anchor="end">$44,700</text><line x1="40" y1="260" x2="760" y2="260" stroke="#333" /><text x="35" y="260" fill="#888" font-size="10" text-anchor="end">$42,809</text>
+  <polyline points="40.0,50.9 56.7,61.4 73.5,48.8 90.2,58.5 107.0,54.3 123.7,68.9 140.5,81.6 157.2,65.0 174.0,40.0 190.7,46.5 207.4,63.7 224.2,77.1 240.9,95.2 257.7,61.5 274.4,76.4 291.2,89.3 307.9,101.5 324.7,111.5 341.4,115.2 358.1,129.9 374.9,162.0 391.6,104.7 408.4,111.9 425.1,89.4 441.9,107.9 458.6,132.6 475.3,101.8 492.1,128.1 508.8,140.2 525.6,156.3 542.3,193.9 559.1,217.6 575.8,215.9 592.6,198.2 609.3,219.0 626.0,247.7 642.8,185.6 659.5,193.6 676.3,161.8 693.0,188.6 709.8,211.1 726.5,228.4 743.3,260.0 760.0,218.7" fill="none" stroke="#ff5252" stroke-width="2" />
+  <line x1="40" y1="40" x2="40" y2="260" stroke="#555" />
+  <line x1="40" y1="260" x2="760" y2="260" stroke="#555" />
+</svg>
+</div>
+</div>
+
+
+<div class="section">
+<h2>Performance by Session</h2>
+<table style="max-width: 500px;">
+<tr><th style="text-align:left">Session</th><th>Trades</th><th>Net P&L</th><th>Win Rate</th></tr>
+<tr><td style="text-align:left">LUNCH</td><td>28</td><td>$-7,182</td><td>25%</td></tr><tr><td style="text-align:left">AFTERNOON</td><td>14</td><td>$1,541</td><td>43%</td></tr><tr><td style="text-align:left">NY_CLOSE</td><td>1</td><td>$-129</td><td>0%</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>Performance by Day of Week</h2>
+<table style="max-width: 400px;">
+<tr><th style="text-align:left">Day</th><th>Trades</th><th>Net P&L</th></tr>
+<tr><td style="text-align:left">Mon</td><td>7</td><td>$-3,008</td></tr><tr><td style="text-align:left">Tue</td><td>9</td><td>$1,502</td></tr><tr><td style="text-align:left">Wed</td><td>9</td><td>$-1,733</td></tr><tr><td style="text-align:left">Thu</td><td>9</td><td>$-1,724</td></tr><tr><td style="text-align:left">Fri</td><td>9</td><td>$-806</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>Daily P&L</h2>
+
+<table style="max-width: 400px;">
+<tr><th style="text-align:left">Date</th><th>P&L</th><th>Cumulative</th></tr>
+<tr><td style="text-align:left">2025-12-31</td><td class="red">$-360</td><td>$-360</td></tr><tr><td style="text-align:left">2026-01-02</td><td class="green">$434</td><td>$73</td></tr><tr><td style="text-align:left">2026-01-05</td><td class="red">$-335</td><td>$-262</td></tr><tr><td style="text-align:left">2026-01-06</td><td class="green">$146</td><td>$-116</td></tr><tr><td style="text-align:left">2026-01-07</td><td class="">$0</td><td>$-116</td></tr><tr><td style="text-align:left">2026-01-08</td><td class="red">$-504</td><td>$-620</td></tr><tr><td style="text-align:left">2026-01-09</td><td class="red">$-435</td><td>$-1,055</td></tr><tr><td style="text-align:left">2026-01-12</td><td class="green">$571</td><td>$-484</td></tr><tr><td style="text-align:left">2026-01-13</td><td class="green">$858</td><td>$374</td></tr><tr><td style="text-align:left">2026-01-14</td><td class="red">$-225</td><td>$150</td></tr><tr><td style="text-align:left">2026-01-15</td><td class="red">$-592</td><td>$-442</td></tr><tr><td style="text-align:left">2026-01-16</td><td class="red">$-460</td><td>$-902</td></tr><tr><td style="text-align:left">2026-01-20</td><td class="red">$-623</td><td>$-1,525</td></tr><tr><td style="text-align:left">2026-01-21</td><td class="green">$1,158</td><td>$-366</td></tr><tr><td style="text-align:left">2026-01-22</td><td class="red">$-510</td><td>$-877</td></tr><tr><td style="text-align:left">2026-01-23</td><td class="red">$-443</td><td>$-1,320</td></tr><tr><td style="text-align:left">2026-01-26</td><td class="red">$-423</td><td>$-1,742</td></tr><tr><td style="text-align:left">2026-01-27</td><td class="red">$-342</td><td>$-2,084</td></tr><tr><td style="text-align:left">2026-01-28</td><td class="">$0</td><td>$-2,084</td></tr><tr><td style="text-align:left">2026-01-29</td><td class="red">$-129</td><td>$-2,213</td></tr><tr><td style="text-align:left">2026-01-30</td><td class="">$0</td><td>$-2,213</td></tr><tr><td style="text-align:left">2026-02-02</td><td class="">$0</td><td>$-2,213</td></tr><tr><td style="text-align:left">2026-02-03</td><td class="">$0</td><td>$-2,213</td></tr><tr><td style="text-align:left">2026-02-04</td><td class="red">$-504</td><td>$-2,717</td></tr><tr><td style="text-align:left">2026-02-05</td><td class="red">$-1,104</td><td>$-3,821</td></tr><tr><td style="text-align:left">2026-02-06</td><td class="green">$1,971</td><td>$-1,850</td></tr><tr><td style="text-align:left">2026-02-09</td><td class="red">$-247</td><td>$-2,097</td></tr><tr><td style="text-align:left">2026-02-10</td><td class="green">$771</td><td>$-1,326</td></tr><tr><td style="text-align:left">2026-02-11</td><td class="red">$-635</td><td>$-1,961</td></tr><tr><td style="text-align:left">2026-02-12</td><td class="red">$-848</td><td>$-2,809</td></tr><tr><td style="text-align:left">2026-02-13</td><td class="green">$1,058</td><td>$-1,751</td></tr><tr><td style="text-align:left">2026-02-17</td><td class="red">$-904</td><td>$-2,655</td></tr><tr><td style="text-align:left">2026-02-18</td><td class="red">$-416</td><td>$-3,071</td></tr><tr><td style="text-align:left">2026-02-19</td><td class="red">$-554</td><td>$-3,625</td></tr><tr><td style="text-align:left">2026-02-20</td><td class="red">$-1,292</td><td>$-4,917</td></tr><tr><td style="text-align:left">2026-02-23</td><td class="red">$-816</td><td>$-5,733</td></tr><tr><td style="text-align:left">2026-02-24</td><td class="green">$58</td><td>$-5,675</td></tr><tr><td style="text-align:left">2026-02-25</td><td class="green">$608</td><td>$-5,066</td></tr><tr><td style="text-align:left">2026-02-26</td><td class="">$0</td><td>$-5,066</td></tr><tr><td style="text-align:left">2026-02-27</td><td class="red">$-716</td><td>$-5,783</td></tr><tr><td style="text-align:left">2026-03-02</td><td class="red">$-985</td><td>$-6,768</td></tr><tr><td style="text-align:left">2026-03-03</td><td class="green">$2,134</td><td>$-4,634</td></tr><tr><td style="text-align:left">2026-03-04</td><td class="red">$-274</td><td>$-4,909</td></tr><tr><td style="text-align:left">2026-03-05</td><td class="green">$1,096</td><td>$-3,813</td></tr><tr><td style="text-align:left">2026-03-06</td><td class="red">$-923</td><td>$-4,736</td></tr><tr><td style="text-align:left">2026-03-09</td><td class="red">$-773</td><td>$-5,508</td></tr><tr><td style="text-align:left">2026-03-10</td><td class="red">$-598</td><td>$-6,106</td></tr><tr><td style="text-align:left">2026-03-11</td><td class="red">$-1,085</td><td>$-7,191</td></tr><tr><td style="text-align:left">2026-03-12</td><td class="green">$1,421</td><td>$-5,770</td></tr><tr><td style="text-align:left">2026-03-13</td><td class="">$0</td><td>$-5,770</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>Trade Log (43 trades)</h2>
+
+<table>
+<tr><th style="text-align:left">Entry Time</th><th>Dir</th><th>Entry</th><th>Stop</th>
+<th>Target</th><th>Exit</th><th>Reason</th><th>P&L</th><th>Score</th></tr>
+<tr>
+  <td style="text-align:left">2025-12-31 11:55</td>
+  <td>LONG</td>
+  <td>6926.25</td>
+  <td>6919.38</td>
+  <td>6937.25</td>
+  <td>6919.12</td>
+  <td>STOP</td>
+  <td class="red">$-360</td>
+  <td>2.2</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-02 14:10</td>
+  <td>LONG</td>
+  <td>6893.00</td>
+  <td>6876.75</td>
+  <td>6912.75</td>
+  <td>6901.75</td>
+  <td>EOD</td>
+  <td class="green">$434</td>
+  <td>2.9</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-05 13:15</td>
+  <td>SHORT</td>
+  <td>6948.50</td>
+  <td>6954.88</td>
+  <td>6938.00</td>
+  <td>6955.12</td>
+  <td>STOP</td>
+  <td class="red">$-335</td>
+  <td>2.6</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-06 13:45</td>
+  <td>LONG</td>
+  <td>6984.25</td>
+  <td>6975.88</td>
+  <td>6992.25</td>
+  <td>6987.25</td>
+  <td>EOD</td>
+  <td class="green">$146</td>
+  <td>2.5</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-08 13:10</td>
+  <td>SHORT</td>
+  <td>6955.25</td>
+  <td>6965.00</td>
+  <td>6940.50</td>
+  <td>6965.25</td>
+  <td>STOP</td>
+  <td class="red">$-504</td>
+  <td>2.6</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-09 13:35</td>
+  <td>LONG</td>
+  <td>7012.50</td>
+  <td>7004.12</td>
+  <td>7024.00</td>
+  <td>7003.88</td>
+  <td>STOP</td>
+  <td class="red">$-435</td>
+  <td>2.4</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-12 11:10</td>
+  <td>LONG</td>
+  <td>7009.00</td>
+  <td>6999.00</td>
+  <td>7020.75</td>
+  <td>7020.50</td>
+  <td>TARGET</td>
+  <td class="green">$571</td>
+  <td>2.1</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-13 12:50</td>
+  <td>SHORT</td>
+  <td>6996.50</td>
+  <td>7006.38</td>
+  <td>6979.00</td>
+  <td>6979.25</td>
+  <td>TARGET</td>
+  <td class="green">$858</td>
+  <td>2.3</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-14 13:50</td>
+  <td>SHORT</td>
+  <td>6939.75</td>
+  <td>6943.91</td>
+  <td>6923.75</td>
+  <td>6944.16</td>
+  <td>STOP</td>
+  <td class="red">$-225</td>
+  <td>2.8</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-15 11:20</td>
+  <td>LONG</td>
+  <td>7013.75</td>
+  <td>7002.25</td>
+  <td>7033.00</td>
+  <td>7002.00</td>
+  <td>STOP</td>
+  <td class="red">$-592</td>
+  <td>2.1</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-16 12:55</td>
+  <td>SHORT</td>
+  <td>6979.00</td>
+  <td>6987.88</td>
+  <td>6965.00</td>
+  <td>6988.12</td>
+  <td>STOP</td>
+  <td class="red">$-460</td>
+  <td>2.4</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-20 11:50</td>
+  <td>SHORT</td>
+  <td>6881.50</td>
+  <td>6893.62</td>
+  <td>6859.50</td>
+  <td>6893.88</td>
+  <td>STOP</td>
+  <td class="red">$-623</td>
+  <td>2.3</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-21 13:45</td>
+  <td>LONG</td>
+  <td>6868.00</td>
+  <td>6854.38</td>
+  <td>6891.50</td>
+  <td>6891.25</td>
+  <td>TARGET</td>
+  <td class="green">$1158</td>
+  <td>2.2</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-22 12:30</td>
+  <td>LONG</td>
+  <td>6965.75</td>
+  <td>6955.88</td>
+  <td>6979.25</td>
+  <td>6955.62</td>
+  <td>STOP</td>
+  <td class="red">$-510</td>
+  <td>2.3</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-23 12:00</td>
+  <td>LONG</td>
+  <td>6954.75</td>
+  <td>6946.22</td>
+  <td>6964.00</td>
+  <td>6945.97</td>
+  <td>STOP</td>
+  <td class="red">$-443</td>
+  <td>2.2</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-26 12:00</td>
+  <td>LONG</td>
+  <td>6989.75</td>
+  <td>6981.62</td>
+  <td>7001.25</td>
+  <td>6981.38</td>
+  <td>STOP</td>
+  <td class="red">$-423</td>
+  <td>2.4</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-27 12:15</td>
+  <td>SHORT</td>
+  <td>7008.00</td>
+  <td>7014.50</td>
+  <td>7000.25</td>
+  <td>7014.75</td>
+  <td>STOP</td>
+  <td class="red">$-342</td>
+  <td>2.4</td>
+</tr><tr>
+  <td style="text-align:left">2026-01-29 15:45</td>
+  <td>SHORT</td>
+  <td>6979.00</td>
+  <td>6981.26</td>
+  <td>6961.25</td>
+  <td>6981.51</td>
+  <td>STOP</td>
+  <td class="red">$-129</td>
+  <td>3.0</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-04 14:30</td>
+  <td>LONG</td>
+  <td>6907.75</td>
+  <td>6884.62</td>
+  <td>6939.25</td>
+  <td>6897.75</td>
+  <td>EOD</td>
+  <td class="red">$-504</td>
+  <td>2.3</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-05 11:25</td>
+  <td>LONG</td>
+  <td>6840.75</td>
+  <td>6819.00</td>
+  <td>6875.50</td>
+  <td>6818.75</td>
+  <td>STOP</td>
+  <td class="red">$-1104</td>
+  <td>2.2</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-06 11:05</td>
+  <td>LONG</td>
+  <td>6913.25</td>
+  <td>6892.75</td>
+  <td>6953.00</td>
+  <td>6952.75</td>
+  <td>TARGET</td>
+  <td class="green">$1971</td>
+  <td>2.2</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-09 13:00</td>
+  <td>LONG</td>
+  <td>6988.75</td>
+  <td>6984.14</td>
+  <td>6998.00</td>
+  <td>6983.89</td>
+  <td>STOP</td>
+  <td class="red">$-247</td>
+  <td>2.4</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-10 13:15</td>
+  <td>SHORT</td>
+  <td>6981.50</td>
+  <td>6990.75</td>
+  <td>6965.75</td>
+  <td>6966.00</td>
+  <td>TARGET</td>
+  <td class="green">$771</td>
+  <td>3.0</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-11 12:25</td>
+  <td>LONG</td>
+  <td>6976.00</td>
+  <td>6963.62</td>
+  <td>6996.50</td>
+  <td>6963.38</td>
+  <td>STOP</td>
+  <td class="red">$-635</td>
+  <td>2.5</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-12 12:55</td>
+  <td>SHORT</td>
+  <td>6867.50</td>
+  <td>6884.12</td>
+  <td>6843.00</td>
+  <td>6884.38</td>
+  <td>STOP</td>
+  <td class="red">$-848</td>
+  <td>2.1</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-13 14:35</td>
+  <td>SHORT</td>
+  <td>6875.50</td>
+  <td>6886.88</td>
+  <td>6854.00</td>
+  <td>6854.25</td>
+  <td>TARGET</td>
+  <td class="green">$1058</td>
+  <td>2.5</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-17 12:40</td>
+  <td>SHORT</td>
+  <td>6834.00</td>
+  <td>6851.75</td>
+  <td>6806.75</td>
+  <td>6852.00</td>
+  <td>STOP</td>
+  <td class="red">$-904</td>
+  <td>2.2</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-18 11:55</td>
+  <td>SHORT</td>
+  <td>6908.75</td>
+  <td>6916.75</td>
+  <td>6895.00</td>
+  <td>6917.00</td>
+  <td>STOP</td>
+  <td class="red">$-416</td>
+  <td>2.2</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-19 11:40</td>
+  <td>SHORT</td>
+  <td>6868.75</td>
+  <td>6880.62</td>
+  <td>6847.25</td>
+  <td>6879.75</td>
+  <td>EOD</td>
+  <td class="red">$-554</td>
+  <td>2.4</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-20 12:15</td>
+  <td>SHORT</td>
+  <td>6880.75</td>
+  <td>6906.25</td>
+  <td>6847.00</td>
+  <td>6906.50</td>
+  <td>STOP</td>
+  <td class="red">$-1292</td>
+  <td>2.6</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-23 12:35</td>
+  <td>SHORT</td>
+  <td>6835.00</td>
+  <td>6851.00</td>
+  <td>6816.75</td>
+  <td>6851.25</td>
+  <td>STOP</td>
+  <td class="red">$-816</td>
+  <td>2.1</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-24 12:05</td>
+  <td>LONG</td>
+  <td>6900.00</td>
+  <td>6889.50</td>
+  <td>6917.25</td>
+  <td>6901.25</td>
+  <td>EOD</td>
+  <td class="green">$58</td>
+  <td>2.3</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-25 11:25</td>
+  <td>LONG</td>
+  <td>6943.75</td>
+  <td>6936.62</td>
+  <td>6956.25</td>
+  <td>6956.00</td>
+  <td>TARGET</td>
+  <td class="green">$608</td>
+  <td>2.3</td>
+</tr><tr>
+  <td style="text-align:left">2026-02-27 11:30</td>
+  <td>LONG</td>
+  <td>6887.50</td>
+  <td>6873.50</td>
+  <td>6912.25</td>
+  <td>6873.25</td>
+  <td>STOP</td>
+  <td class="red">$-716</td>
+  <td>2.3</td>
+</tr><tr>
+  <td style="text-align:left">2026-03-02 11:05</td>
+  <td>LONG</td>
+  <td>6879.75</td>
+  <td>6860.38</td>
+  <td>6914.25</td>
+  <td>6860.12</td>
+  <td>STOP</td>
+  <td class="red">$-985</td>
+  <td>2.1</td>
+</tr><tr>
+  <td style="text-align:left">2026-03-03 11:05</td>
+  <td>LONG</td>
+  <td>6768.50</td>
+  <td>6740.38</td>
+  <td>6811.50</td>
+  <td>6811.25</td>
+  <td>TARGET</td>
+  <td class="green">$2134</td>
+  <td>2.2</td>
+</tr><tr>
+  <td style="text-align:left">2026-03-04 13:30</td>
+  <td>SHORT</td>
+  <td>6886.25</td>
+  <td>6891.41</td>
+  <td>6868.50</td>
+  <td>6891.66</td>
+  <td>STOP</td>
+  <td class="red">$-274</td>
+  <td>2.8</td>
+</tr><tr>
+  <td style="text-align:left">2026-03-05 14:30</td>
+  <td>LONG</td>
+  <td>6781.25</td>
+  <td>6774.90</td>
+  <td>6803.50</td>
+  <td>6803.25</td>
+  <td>TARGET</td>
+  <td class="green">$1096</td>
+  <td>2.8</td>
+</tr><tr>
+  <td style="text-align:left">2026-03-06 12:35</td>
+  <td>SHORT</td>
+  <td>6747.50</td>
+  <td>6765.62</td>
+  <td>6721.00</td>
+  <td>6765.88</td>
+  <td>STOP</td>
+  <td class="red">$-923</td>
+  <td>2.4</td>
+</tr><tr>
+  <td style="text-align:left">2026-03-09 12:20</td>
+  <td>LONG</td>
+  <td>6723.50</td>
+  <td>6708.38</td>
+  <td>6748.50</td>
+  <td>6708.12</td>
+  <td>STOP</td>
+  <td class="red">$-773</td>
+  <td>2.3</td>
+</tr><tr>
+  <td style="text-align:left">2026-03-10 13:00</td>
+  <td>LONG</td>
+  <td>6837.00</td>
+  <td>6825.38</td>
+  <td>6858.50</td>
+  <td>6825.12</td>
+  <td>STOP</td>
+  <td class="red">$-598</td>
+  <td>2.5</td>
+</tr><tr>
+  <td style="text-align:left">2026-03-11 11:25</td>
+  <td>SHORT</td>
+  <td>6763.00</td>
+  <td>6784.38</td>
+  <td>6725.00</td>
+  <td>6784.62</td>
+  <td>STOP</td>
+  <td class="red">$-1085</td>
+  <td>2.6</td>
+</tr><tr>
+  <td style="text-align:left">2026-03-12 12:20</td>
+  <td>SHORT</td>
+  <td>6713.25</td>
+  <td>6731.91</td>
+  <td>6684.50</td>
+  <td>6684.75</td>
+  <td>TARGET</td>
+  <td class="green">$1421</td>
+  <td>2.4</td>
+</tr>
+</table>
+</div>
+
+<div class="section" style="font-size: 11px; color: #555; margin-top: 40px;">
+Generated by Futures Signal Engine Backtester
+</div>
+</body>
+</html>
