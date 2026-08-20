@@ -7,10 +7,31 @@ request time so a Vite rebuild can never wipe it. Idempotent.
 
 Scene per project (brand-new procedural, distinct from ABL & options):
 futures = "warp" (teal warp-speed star tunnel).
+
+The renderer + textures live in the optional dashboard/spacebg/ asset directory,
+which is not part of every checkout. When it is absent this module injects
+nothing at all and the SPA is served untouched -- see _HAS_ASSETS below.
 """
 import re
 from pathlib import Path
 from fastapi.responses import HTMLResponse, FileResponse
+
+# ── optional-asset guard ─────────────────────────────────────────────────────
+# The 3D background needs dashboard/spacebg/ (vendored three.js, the scene
+# renderer, planet textures). app.py already treats it as optional and only
+# serves it when the directory is there:
+#     if _SPACEBG_DIR.is_dir(): app.mount("/spacebg", StaticFiles(...))
+# Injecting the block anyway in a checkout without it is worse than a no-op:
+# the two <script> tags 404, no scene ever draws, and _STYLE's
+# `html,body{background:transparent!important}` overrides the SPA's own
+# WebGL-off fallback (`html{background:#05070d}` in frontend/src/index.css),
+# leaving light-on-white text under a dead soft-light overlay. So mirror the
+# mount's condition and inject nothing. Resolved once at import, exactly like
+# the mount it mirrors -- adding the assets needs the same restart either way.
+_SPACEBG_DIR = Path(__file__).resolve().parent / "spacebg"
+_HAS_ASSETS = _SPACEBG_DIR.is_dir() and all(
+    (_SPACEBG_DIR / f).is_file() for f in ("three.min.js", "space_bg_3d.js")
+)
 
 # Strip ANY pre-existing space-bg block (a baked source template, or a prior
 # injection) so the served page always has exactly one correct, current block.
@@ -183,8 +204,10 @@ def render(idx_path, headers=None, ui=None):
         h = Path(idx_path).read_text("utf-8")
     except Exception:
         return FileResponse(str(idx_path), headers=headers)
-    h = _STRIP.sub("", h)            # remove any baked / prior space-bg block
-    inj = _STYLE + _block()
+    # Strip unconditionally -- with the assets it dedupes; without them it is
+    # what stops a baked-in template block from 404ing on its own.
+    h = _STRIP.sub("", h)
+    inj = (_STYLE + _block()) if _HAS_ASSETS else ""
     clarity = _CLARITY.get((ui or "").lower())
     if clarity:
         inj += clarity
