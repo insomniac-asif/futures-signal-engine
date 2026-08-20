@@ -4,7 +4,15 @@ __pycache__/
 venv/
 .env
 .env*
-data/
+# Market data lives in the repo-root data/ tree. Anchored: an unanchored
+# `data/` also matched src/data/, which is source code, and kept the whole
+# package out of the published tree.
+/data/
+# Runtime market-data dirs inside feature packages (not source)
+analyzer/data/
+carry/data/
+liqfade/data/
+simulation/data/
 *.parquet
 *.csv
 *.db
