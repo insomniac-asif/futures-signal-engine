@@ -121,7 +121,13 @@ def run_walk_forward(
 
     Returns:
         WalkForwardResults with per-window and aggregate stats.
+
+    Raises:
+        ValueError: If train_days or test_days is not positive.
     """
+    if train_days <= 0 or test_days <= 0:
+        raise ValueError("train_days and test_days must be positive")
+
     trading_days = sorted(set(data.index.date))
     total_days = len(trading_days)
     window_size = train_days + test_days
